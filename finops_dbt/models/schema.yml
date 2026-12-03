@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: daily_cost_by_service
+    description: "Har din, provider, aur service ka total cost"
+    columns:
+      - name: charge_date
+        tests:
+          - not_null
+
+      - name: provider
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AWS', 'Azure']
+
+      - name: service_category
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Compute', 'Storage', 'Databases']
+
+      - name: service_name
+        tests:
+          - not_null
+
+      - name: total_effective_cost
+        tests:
+          - not_null
+
+  - name: daily_cost_by_account
+    description: "Har din, provider, account, aur service category ka total cost"
+    columns:
+      - name: charge_date
+        tests:
+          - not_null
+
+      - name: provider
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AWS', 'Azure']
+
+      - name: sub_account_id
+        tests:
+          - not_null
+
+      - name: service_category
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Compute', 'Storage', 'Databases']
+
+      - name: total_effective_cost
+        tests:
+          - not_null

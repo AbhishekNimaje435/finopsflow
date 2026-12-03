@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: main
+    description: "Raw aur seed-level data DuckDB mein"
+    tables:
+      - name: focus_billing
+        description: "AWS aur Azure ka unified billing data, 20 million rows"
+      - name: daily_active_users
+        description: "Plan tier ke hisaab se roz ke active users, 90 din"

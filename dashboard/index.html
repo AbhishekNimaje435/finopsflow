@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FinOpsFlow Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; background: #f5f6fa; margin: 0; padding: 24px; }
+    h1 { margin: 0 0 4px; color: #1f2d3d; }
+    p.sub { margin: 0 0 20px; color: #6b7280; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .full { grid-column: 1 / -1; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>FinOpsFlow: Cloud Cost Intelligence</h1>
+  <p class="sub">AWS aur Azure ka cost, aur plan tier ke hisaab se cost per user</p>
+
+  <div class="grid">
+    <div class="card full"><div id="daily-cost" style="height:360px"></div></div>
+    <div class="card"><div id="tier-cost" style="height:320px"></div></div>
+    <div class="card"><div id="category" style="height:320px"></div></div>
+    <div class="card full"><div id="cpu-trend" style="height:340px"></div></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const d = window.DATA;
+    const layoutBase = { margin: { t: 50, r: 20, b: 50, l: 60 }, paper_bgcolor: "#fff", plot_bgcolor: "#fff" };
+
+    // 1. Daily cost: AWS vs Azure
+    const providers = ["AWS", "Azure"];
+    Plotly.newPlot("daily-cost", providers.map(p => {
+      const rows = d.daily_cost.filter(r => r.provider === p);
+      return { x: rows.map(r => r.charge_date), y: rows.map(r => r.total), name: p, mode: "lines" };
+    }), { ...layoutBase, title: "Daily cost: AWS vs Azure (USD)", yaxis: { title: "USD" } });
+
+    // 2. Average cost per user by tier
+    Plotly.newPlot("tier-cost", [{
+      x: d.tier_summary.map(r => r.plan_tier),
+      y: d.tier_summary.map(r => r.avg_cost_per_user),
+      type: "bar",
+      text: d.tier_summary.map(r => r.avg_cost_per_user.toFixed(2)),
+      textposition: "auto",
+    }], { ...layoutBase, title: "Average cost per user (USD)" });
+
+    // 3. Service category share
+    Plotly.newPlot("category", [{
+      labels: d.category_summary.map(r => r.service_category),
+      values: d.category_summary.map(r => r.total),
+      type: "pie",
+      hole: 0.4,
+    }], { ...layoutBase, title: "Cost by service category" });
+
+    // 4. Cost per user trend by tier
+    const tiers = ["Free", "Premium", "Enterprise"];
+    Plotly.newPlot("cpu-trend", tiers.map(t => {
+      const rows = d.cost_per_user_daily.filter(r => r.plan_tier === t);
+      return { x: rows.map(r => r.charge_date), y: rows.map(r => r.cost_per_user), name: t, mode: "lines" };
+    }), { ...layoutBase, title: "Daily cost per user by tier (USD)", yaxis: { title: "USD per user" } });
+  </script>
+</body>
+</html>
