@@ -68,12 +68,10 @@ Generic tests (`not_null`, `accepted_values`) plus custom singular tests (`asser
 
 ## Screenshots
 
-*(Add these after running the dashboard)*
-
-- `docs/screenshots/dashboard_index.png`: the four-chart dashboard
+- `docs/screenshots/dashboard_index_top.png`: dashboard upper section (daily cost AWS vs Azure, average cost per user)
+- `docs/screenshots/dashboard_index_bottom.png`: dashboard lower section (cost by service category, daily cost per user by tier)
 - `docs/screenshots/dashboard_sankey.png`: team-to-category Sankey flow
-- `docs/screenshots/dbt_tests.png`: dbt test output (PASS)
-- `docs/screenshots/anomaly_detection.png`: spike detection output
+- `docs/screenshots/anomaly_detection.png`: spike detection terminal output
 
 ---
 
@@ -127,6 +125,7 @@ finopsflow/
 │   ├── models/
 │   └── tests/
 ├── dashboard/            # index.html, sankey.html, data.js
+├── docs/screenshots/     # README screenshots
 └── README.md
 ```
 
