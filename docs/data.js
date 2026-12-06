@@ -2345,5 +2345,79 @@ window.DATA = {
       "category": "Storage",
       "total": 141504.18
     }
+  ],
+  "team_tier": [
+    {
+      "team": "analytics",
+      "plan_tier": "Enterprise",
+      "allocated_cost": 521006.32,
+      "cost_per_user": 26.6315
+    },
+    {
+      "team": "analytics",
+      "plan_tier": "Free",
+      "allocated_cost": 2044372.67,
+      "cost_per_user": 2.6592
+    },
+    {
+      "team": "analytics",
+      "plan_tier": "Premium",
+      "allocated_cost": 1468425.84,
+      "cost_per_user": 7.9857
+    },
+    {
+      "team": "checkout",
+      "plan_tier": "Enterprise",
+      "allocated_cost": 1085828.19,
+      "cost_per_user": 26.6315
+    },
+    {
+      "team": "checkout",
+      "plan_tier": "Free",
+      "allocated_cost": 1420224.27,
+      "cost_per_user": 2.6592
+    },
+    {
+      "team": "checkout",
+      "plan_tier": "Premium",
+      "allocated_cost": 1530171.61,
+      "cost_per_user": 7.9857
+    },
+    {
+      "team": "platform",
+      "plan_tier": "Enterprise",
+      "allocated_cost": 282986.97,
+      "cost_per_user": 26.6315
+    },
+    {
+      "team": "platform",
+      "plan_tier": "Free",
+      "allocated_cost": 2961094.32,
+      "cost_per_user": 2.6592
+    },
+    {
+      "team": "platform",
+      "plan_tier": "Premium",
+      "allocated_cost": 797582.21,
+      "cost_per_user": 7.9857
+    },
+    {
+      "team": "search",
+      "plan_tier": "Enterprise",
+      "allocated_cost": 71321.78,
+      "cost_per_user": 26.6315
+    },
+    {
+      "team": "search",
+      "plan_tier": "Free",
+      "allocated_cost": 3358307.99,
+      "cost_per_user": 2.6592
+    },
+    {
+      "team": "search",
+      "plan_tier": "Premium",
+      "allocated_cost": 603048.83,
+      "cost_per_user": 7.9857
+    }
   ]
 };

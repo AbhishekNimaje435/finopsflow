@@ -42,6 +42,13 @@ QUERIES = {
         GROUP BY 1, 2
         ORDER BY 1, 2
     """,
+        "team_tier": """
+        SELECT team, plan_tier,
+               ROUND(allocated_cost, 2) AS allocated_cost,
+               ROUND(cost_per_user, 4) AS cost_per_user
+        FROM main.team_tier_cost
+        ORDER BY team, plan_tier
+    """,
 }
 
 

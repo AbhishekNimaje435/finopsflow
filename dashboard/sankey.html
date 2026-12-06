@@ -12,34 +12,46 @@
   </style>
 </head>
 <body>
-  <h1>Cloud spend flow: Team se Service Category tak</h1>
-  <p class="sub">Total cloud spend kis team ne kitna kharch kiya, aur kis category mein</p>
-  <div class="card"><div id="sankey" style="height:600px"></div></div>
+  <h1>Cloud spend flow: Team se Tier aur Cost per User tak</h1>
+  <p class="sub">Har team ka kharch kis plan tier mein gaya, aur us tier ka cost per user kya hai</p>
+  <div class="card"><div id="sankey" style="height:620px"></div></div>
 
   <script src="data.js"></script>
   <script>
-    const rows = window.DATA.sankey_team;
-
+    const rows = window.DATA.team_tier;
+    const tiers = ["Free", "Premium", "Enterprise"];
     const teams = [...new Set(rows.map(r => r.team))];
-    const cats = [...new Set(rows.map(r => r.category))];
-    const labels = ["Total Cloud Spend", ...teams, ...cats];
-    const idx = Object.fromEntries(labels.map((l, i) => [l, i]));
+
+    const cpu = {};
+    rows.forEach(r => cpu[r.plan_tier] = r.cost_per_user);
+
+    const tierTotal = {};
+    tiers.forEach(t => tierTotal[t] = rows.filter(r => r.plan_tier === t)
+                                          .reduce((s, r) => s + r.allocated_cost, 0));
+
+    const leafLabels = tiers.map(t => `${t}: $${cpu[t].toFixed(2)} per user`);
+    const labels = ["Total Cloud Spend", ...teams, ...tiers, ...leafLabels];
+
+    const iTeam = t => 1 + teams.indexOf(t);
+    const iTier = t => 1 + teams.length + tiers.indexOf(t);
+    const iLeaf = t => 1 + teams.length + tiers.length + tiers.indexOf(t);
 
     const source = [], target = [], value = [];
 
     // Total -> team
     teams.forEach(t => {
-      const sum = rows.filter(r => r.team === t).reduce((s, r) => s + r.total, 0);
-      source.push(idx["Total Cloud Spend"]);
-      target.push(idx[t]);
-      value.push(Math.round(sum * 100) / 100);
+      const sum = rows.filter(r => r.team === t).reduce((s, r) => s + r.allocated_cost, 0);
+      source.push(0); target.push(iTeam(t)); value.push(Math.round(sum * 100) / 100);
     });
 
-    // Team -> category
+    // Team -> tier
     rows.forEach(r => {
-      source.push(idx[r.team]);
-      target.push(idx[r.category]);
-      value.push(r.total);
+      source.push(iTeam(r.team)); target.push(iTier(r.plan_tier)); value.push(r.allocated_cost);
+    });
+
+    // Tier -> cost per user
+    tiers.forEach(t => {
+      source.push(iTier(t)); target.push(iLeaf(t)); value.push(Math.round(tierTotal[t] * 100) / 100);
     });
 
     Plotly.newPlot("sankey", [{
@@ -47,7 +59,7 @@
       node: { label: labels, pad: 18, thickness: 20 },
       link: { source, target, value },
     }], {
-      title: "Team-wise spend flow (USD)",
+      title: "Team -> Tier -> Cost per User (USD)",
       font: { size: 13 },
       paper_bgcolor: "#fff",
     });
