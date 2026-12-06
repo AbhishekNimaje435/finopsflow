@@ -65,15 +65,26 @@ Isolation Forest was run per provider and service series, with a 1.3x minimum-sp
 Generic tests (`not_null`, `accepted_values`) plus custom singular tests (`assert_no_negative_cost`, `assert_allocation_sums_to_total`). Each custom test was deliberately failed with injected bad data to confirm it catches the error, then restored.
 
 ---
-
 ## Screenshots
 
-- `docs/screenshots/dashboard_index_top.png`: dashboard upper section (daily cost AWS vs Azure, average cost per user)
-- `docs/screenshots/dashboard_index_bottom.png`: dashboard lower section (cost by service category, daily cost per user by tier)
-- `docs/screenshots/dashboard_sankey.png`: team-to-category Sankey flow
-- `docs/screenshots/anomaly_detection.png`: spike detection terminal output
+### Dashboard: upper section
+Daily cost (AWS vs Azure) and average cost per user by tier.
 
----
+![Dashboard upper section](docs/screenshots/dashboard_index_top.png)
+
+### Dashboard: lower section
+Cost by service category and daily cost per user by tier.
+
+![Dashboard lower section](docs/screenshots/dashboard_index_bottom.png)
+
+### Team-to-category spend flow (Sankey)
+
+![Sankey diagram](docs/screenshots/dashboard_sankey.png)
+
+### Anomaly detection
+Isolation Forest flagging the injected 40% spike on 2026-02-15 (AWS EC2) at 1.39x.
+
+![Anomaly detection output](docs/screenshots/anomaly_detection.png)
 
 ## Assumptions and Limitations
 
