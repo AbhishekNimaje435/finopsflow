@@ -6,6 +6,11 @@ A data pipeline and dashboard that normalizes AWS and Azure billing data into a 
 
 ---
 
+**Live demo:**
+- Dashboard: https://abhisheknimaje435.github.io/finopsflow/
+- Team spend flow (Sankey): https://abhisheknimaje435.github.io/finopsflow/sankey.html
+
+
 ## Architecture
 
 ```
