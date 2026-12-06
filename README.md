@@ -8,8 +8,9 @@ A data pipeline and dashboard that normalizes AWS and Azure billing data into a 
 
 **Live demo:**
 - Dashboard: https://abhisheknimaje435.github.io/finopsflow/
-- Team spend flow (Sankey): https://abhisheknimaje435.github.io/finopsflow/sankey.html
+- Team → tier → cost per user (Sankey): https://abhisheknimaje435.github.io/finopsflow/sankey.html
 
+---
 
 ## Architecture
 
@@ -27,9 +28,11 @@ generate_data.py ──► aws_cur.csv, azure_billing.csv (synthetic, 10M rows e
      ├── daily_cost_by_account   (day × provider × account × category)
      └── unit_economics_daily    (cost allocated to plan tiers → cost per user)
         │
+   team_tier_economics.py ──► team_tier_cost (team × tier matrix, reconciled by IPF)
+        │
    export_dashboard_data.py ──► dashboard/data.js
         │
-   index.html (4 charts) · sankey.html (team → category flow)
+   index.html (4 charts) · sankey.html (team → tier → cost per user)
    anomaly_detection.py ──► cost_anomalies table + alerts.json
 ```
 
@@ -63,13 +66,17 @@ The ratio is about 1 : 3 : 10, which matches the allocation weights (see Assumpt
 
 Databases 52%, Compute 44.4%, Storage 3.5%.
 
-**5. Anomaly detection**
+**5. Team-to-tier spend flow**
+The Sankey runs Total Cloud Spend → Team → Plan Tier → Cost per User. The team × tier matrix is reconciled with both the team totals (from billing tags) and the tier totals (from the allocation), so every row and column sums to the actual cost.
+
+**6. Anomaly detection**
 Isolation Forest was run per provider and service series, with a 1.3x minimum-spike filter. An injected 40% spike on `2026-02-15` (AWS EC2) was detected at **1.39x** (cost 49,238.90 vs. a median of ~35,400). No false alerts were raised on the remaining data after the filter was applied.
 
-**6. dbt tests**
+**7. dbt tests**
 Generic tests (`not_null`, `accepted_values`) plus custom singular tests (`assert_no_negative_cost`, `assert_allocation_sums_to_total`). Each custom test was deliberately failed with injected bad data to confirm it catches the error, then restored.
 
 ---
+
 ## Screenshots
 
 ### Dashboard: upper section
@@ -82,7 +89,7 @@ Cost by service category and daily cost per user by tier.
 
 ![Dashboard lower section](docs/screenshots/dashboard_index_bottom.png)
 
-### Team-to-category spend flow (Sankey)
+### Team → tier → cost per user (Sankey)
 
 ![Sankey diagram](docs/screenshots/dashboard_sankey.png)
 
@@ -91,11 +98,13 @@ Isolation Forest flagging the injected 40% spike on 2026-02-15 (AWS EC2) at 1.39
 
 ![Anomaly detection output](docs/screenshots/anomaly_detection.png)
 
+---
+
 ## Assumptions and Limitations
 
 - **Synthetic data:** Billing and DAU data are generated, not real. Cost ranges per service are hand-picked to look realistic.
 - **Tier weights are an assumption:** Free = 1, Premium = 3, Enterprise = 10. Cost is split across tiers by these weights on each day. The true per-user cost would need real per-tier resource usage data.
-- **Teams and tiers are not linked:** The Sankey diagram ends at service category, not at "cost per unit," because the mock data has no mapping between teams and plan tiers.
+- **Team-to-tier link is an assumption:** Each team's starting tier mix (for example, checkout leans Enterprise, search leans Free) is hand-set. Iterative proportional fitting then matches the team totals and tier totals exactly, so the matrix reconciles with the cost data. The real split would need per-team tier usage data.
 - **Simplified stack:** Dashboards use Plotly in static HTML, not Apache Superset or React. The OLAP engine is DuckDB, not ClickHouse. Spark and Databricks are not used.
 - **Anomaly threshold:** The 1.3x minimum ratio was chosen by hand. It works for this data, but it would need tuning on real billing data.
 
@@ -123,7 +132,8 @@ dbt run
 dbt test
 cd ..
 
-# 4. Anomaly detection and dashboard
+# 4. Team-to-tier matrix, anomaly detection, dashboard
+python src\team_tier_economics.py
 python src\anomaly_detection.py
 python src\export_dashboard_data.py
 # Open dashboard\index.html and dashboard\sankey.html in a browser
@@ -135,13 +145,13 @@ python src\export_dashboard_data.py
 
 ```
 finopsflow/
-├── src/                  # Python: data generation, ingest, normalize, audit, anomaly, export
+├── src/                  # Python: data generation, ingest, normalize, audit, team-tier, anomaly, export
 ├── data/                 # raw CSVs, parquet files, finops.duckdb (gitignored)
 ├── finops_dbt/           # dbt project: models, tests
 │   ├── models/
 │   └── tests/
 ├── dashboard/            # index.html, sankey.html, data.js
-├── docs/screenshots/     # README screenshots
+├── docs/                 # GitHub Pages copy of dashboard + screenshots/
 └── README.md
 ```
 
@@ -152,4 +162,5 @@ finopsflow/
 - Normalizing two cloud billing schemas into one standard (FOCUS) before any analysis
 - Writing dbt models and tests, and verifying tests by failing them on purpose
 - Allocating shared cost to business units with a weighted, auditable rule
+- Reconciling a team × tier matrix to two sets of totals with iterative proportional fitting
 - Using Isolation Forest for time-series spike detection, and why a business threshold is still needed on top of it
