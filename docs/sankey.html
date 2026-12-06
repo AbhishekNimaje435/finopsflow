@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FinOpsFlow: Spend Flow</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; background: #f5f6fa; margin: 0; padding: 24px; }
+    h1 { margin: 0 0 4px; color: #1f2d3d; }
+    p.sub { margin: 0 0 20px; color: #6b7280; }
+    .card { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  </style>
+</head>
+<body>
+  <h1>Cloud spend flow: Team se Service Category tak</h1>
+  <p class="sub">Total cloud spend kis team ne kitna kharch kiya, aur kis category mein</p>
+  <div class="card"><div id="sankey" style="height:600px"></div></div>
+
+  <script src="data.js"></script>
+  <script>
+    const rows = window.DATA.sankey_team;
+
+    const teams = [...new Set(rows.map(r => r.team))];
+    const cats = [...new Set(rows.map(r => r.category))];
+    const labels = ["Total Cloud Spend", ...teams, ...cats];
+    const idx = Object.fromEntries(labels.map((l, i) => [l, i]));
+
+    const source = [], target = [], value = [];
+
+    // Total -> team
+    teams.forEach(t => {
+      const sum = rows.filter(r => r.team === t).reduce((s, r) => s + r.total, 0);
+      source.push(idx["Total Cloud Spend"]);
+      target.push(idx[t]);
+      value.push(Math.round(sum * 100) / 100);
+    });
+
+    // Team -> category
+    rows.forEach(r => {
+      source.push(idx[r.team]);
+      target.push(idx[r.category]);
+      value.push(r.total);
+    });
+
+    Plotly.newPlot("sankey", [{
+      type: "sankey",
+      node: { label: labels, pad: 18, thickness: 20 },
+      link: { source, target, value },
+    }], {
+      title: "Team-wise spend flow (USD)",
+      font: { size: 13 },
+      paper_bgcolor: "#fff",
+    });
+  </script>
+</body>
+</html>
